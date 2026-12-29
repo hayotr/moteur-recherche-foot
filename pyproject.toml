@@ -1,0 +1,22 @@
+[project]
+name = "moteur-recherche-foot"
+version = "0.1.0"
+description = "Moteur de recherche de joueurs de football"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "beautifulsoup4",
+    "elasticsearch>=8.15,<9",
+    "fastapi",
+    "lxml",
+    "pymongo",
+    "redis",
+    "requests",
+    "scrapy",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false

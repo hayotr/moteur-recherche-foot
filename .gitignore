@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.scrapy/
+.pytest_cache/
+.env
+*.zip
