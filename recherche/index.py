@@ -42,7 +42,15 @@ def texte_et_filtre(analyzer):
 MAPPINGS = {
     "dynamic": "strict",  # un champ inconnu provoque une erreur
     "properties": {
-        "nom": texte_et_filtre("noms"),
+        "nom": {
+            "type": "text",
+            "analyzer": "noms",
+            "fields": {
+                "keyword": {"type": "keyword"},
+                # prépare les débuts de mots pour l'autocomplétion
+                "suggestion": {"type": "search_as_you_type", "analyzer": "noms"},
+            },
+        },
         "nom_complet": {"type": "text", "analyzer": "noms"},
         "nationalites": texte_et_filtre("francais"),
         "date_naissance": {"type": "date"},
