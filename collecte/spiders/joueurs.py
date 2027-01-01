@@ -1,6 +1,11 @@
+import os
+
+import redis
 import scrapy
 
 from collecte.items import JoueurItem
+
+URLS_VUES = "urls_vues"
 
 CLUBS = [
     "Joueur_du_Paris_Saint-Germain",
@@ -24,19 +29,30 @@ class JoueursSpider(scrapy.Spider):
     allowed_domains = ["fr.wikipedia.org"]
     start_urls = [f"https://fr.wikipedia.org/wiki/Catégorie:{club}" for club in CLUBS]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.redis = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379"))
+
     def parse(self, response):
         titre = response.css("#firstHeading ::text").getall()
         # les liens des joueurs sont rangés par lettre dans .mw-category-group
         liens = response.css("#mw-pages .mw-category-group li a")
-        self.logger.info("%s : %d joueurs", "".join(titre), len(liens))
+        deja_vus = 0
 
         for lien in liens:
-            yield response.follow(lien, callback=self.parse_joueur)
+            requete = response.follow(lien, callback=self.parse_joueur)
+            if self.redis.sismember(URLS_VUES, requete.url):
+                deja_vus += 1
+            else:
+                yield requete
+
+        self.logger.info("%s : %d joueurs, %d déjà vus", "".join(titre), len(liens), deja_vus)
 
     def parse_joueur(self, response):
         infobox = response.css("table.infobox")
         if not infobox:
             self.logger.warning("Pas d'infobox : %s", response.url)
+            self.redis.sadd(URLS_VUES, response.url)
             return
 
         def ligne(titre):

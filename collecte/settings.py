@@ -12,4 +12,8 @@ DOWNLOAD_DELAY = 1
 FEED_EXPORT_ENCODING = "utf-8"
 LOG_LEVEL = "INFO"
 
-ITEM_PIPELINES = {"collecte.pipelines.MongoPipeline": 300}
+# dans l'ordre : d'abord Mongo, ensuite Redis
+ITEM_PIPELINES = {
+    "collecte.pipelines.MongoPipeline": 300,
+    "collecte.pipelines.RedisPipeline": 400,
+}
